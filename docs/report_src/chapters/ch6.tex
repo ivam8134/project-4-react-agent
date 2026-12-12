@@ -52,11 +52,23 @@ The pattern of the discordant questions is informative. The five questions only 
 \subsection{First run on 10 factual questions}
 The 10-question set was run earlier, before the fixes mentioned in Chapter~\ref{ch:setup}. The agent scored 7/10 against 6/10 for the baseline, with 4.6 steps on average, tool accuracy 1.00 and human scores of 3.6 vs.\ 3.8. The agent solved three questions that the baseline refused (the ReAct paper's arXiv year, the wilaya number of S\'etif, 17\% of 2350) but lost two that the baseline knew (the highest mountain in Africa, the symbol of gold). This run is kept for transparency; since it used different questions and older code, it is \emph{not} compared with the 30-question run. Its message is consistent with the later one only in the weak sense that on easy factual questions the two systems are close, and that tools can fail when retrieval fails.
 
+\subsection{Second model: Mistral 7B (partial run)}\label{sec:mistral}
+The agent was run on the 30 questions with \code{--model mistral} (Mistral 7B through Ollama), with the same prompt, tools and limits. The Ollama server stopped during question~10, so questions 10--30 returned connection errors; they were never actually asked and are \emph{excluded}, not counted as wrong. Only the first nine (factual) questions are therefore comparable, and Table~\ref{tab:mistral} compares them with Llama~3 on the same nine questions.
+\begin{table}[ht]\centering\small
+\caption{Llama~3 vs.\ Mistral as the agent's model, on the nine factual questions Mistral completed (\code{results\_agent\_30\_mistral.csv}).}\label{tab:mistral}
+\begin{tabular}{@{}lcccc@{}}
+\toprule \hd{Model} & \hd{Correct} & \hd{Final answer given} & \hd{Mean steps} & \hd{Blocked repeated actions}\\\midrule
+Llama~3 (8B) & 8/9 & 9/9 & 2.9 & 1\\
+Mistral (7B) & 2/9 & 2/9 & 6.9 & 30\\\bottomrule
+\end{tabular}
+\end{table}
+Mistral answered only the two easiest questions (atomic number of tungsten, director of \emph{Parasite}), both correctly in three steps. In the seven other runs it never wrote \code{Final Answer:}: it repeated an action it had already taken (30 blocked repeats in nine runs, up to six in one run) until the eight-step limit, often after the answer was already in a search result. Its answers were therefore not wrong but missing. The same looping appeared in the prompt-injection test (Section~\ref{sec:inject}). The cause is the interaction between the model and our ReAct format: the prompt and the repeat guard were developed with Llama~3, and Mistral does not take the ``You already did this exact action'' observation as a cue to answer. This is a single, partial run on easy factual questions, so it says nothing about comparative or multi-hop questions; it shows that the agent's control logic is not model-independent.
+
 \subsection{Summary of the findings}
 \begin{enumerate}
 \item On the 30-question set, tools raised the success rate from 0.43 to 0.80, mostly on comparative and multi-hop questions.
 \item A single search followed by one answer also reached 0.80: retrieval explains most of the gain, and the ReAct loop helped only on questions that need a computation or a second hop.
 \item The gain comes at a cost of 4.8 steps and about four minutes per question on the test machine, against one model call for the baseline.
 \item The agent is not uniformly better: it lost three questions that the baseline answered, and calculator misuse wasted a large share of its steps.
-\item The only metrics available are success, human score, steps, tool accuracy and indicative time; no second model, no repeated runs and no token or cost data exist (timings were not recorded for the search-once run).
+\item The only metrics available are success, human score, steps, tool accuracy and indicative time; a second model (Mistral) was run only on nine questions (Section~\ref{sec:mistral}), and no repeated runs or token or cost data exist (timings were not recorded for the search-once run).
 \end{enumerate}
