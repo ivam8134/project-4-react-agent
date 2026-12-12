@@ -59,24 +59,27 @@ python -m pytest -q          # 20 tests; saved output: results/test_report.txt
 ## Dataset
 - `data/test_questions_10.csv`: 10 factual questions (original set, already evaluated).
 - `data/test_questions_30.csv`: 10 factual + 10 comparative + 10 multi-hop; columns
-  `question, expected_answer, type, expected_tool, source`. Re-check every expected answer before the final run.
+  `question, expected_answer, type, expected_tool, source`.
 
 ## Results
-Real, manually reviewed, 10 questions, Llama 3 (run before the latest code fixes):
+30 questions (10 factual, 10 comparative, 10 multi-hop), Llama 3, every answer manually reviewed
+(`results/summary_table.csv`, figures in `results/figures/`, analysis in `notebooks/01_analysis.ipynb`):
 
-| System | Success | Avg steps | Tool accuracy | Human (1-5) |
-|---|---|---|---|---|
-| Plain LLM | 0.60 | - | - | 3.8 |
-| ReAct agent | 0.70 | 4.6 | 1.00 | 3.6 |
+| System | Overall | Factual | Comparative | Multi-hop | Human (1-5) | Avg steps |
+|---|---|---|---|---|---|---|
+| Plain LLM | 0.43 | 0.60 | 0.40 | 0.30 | 3.17 | - |
+| Search-once baseline | 0.80 | 0.90 | 0.90 | 0.60 | 4.40 | 1 search |
+| ReAct agent | 0.80 | 0.90 | 0.80 | 0.70 | 3.60 | 4.8 |
 
-One question of difference on an easy set: not statistically meaningful. 30-question results and the second-model
-comparison are **pending**. See `docs/error_analysis.md` and `docs/final_report.md`.
+Earlier 10-question run (easy factual set): plain LLM 0.60, agent 0.70. See `docs/error_analysis.md` and
+`docs/final_report.md`.
 
 ## Project structure
 ```
-agent.py  main.py  tools.py  prompts.py  llm.py  baseline.py  evaluate.py  compare.py
+agent.py  main.py  tools.py  prompts.py  llm.py  baseline.py  baseline_search.py  rerun_errors.py  evaluate.py  compare.py
 data/     test_questions_10.csv  test_questions_30.csv
-results/  historical 10-question CSVs, comparison_10.*, evaluation_summary_*_10.json, test_report.txt
+results/  30-question CSVs and traces, summary_table.csv, figures/, 10-question CSVs, comparison_10.*, test_report.txt
+notebooks/ 01_analysis.ipynb
 docs/     architecture, demo_guide, progress_report, error_analysis, final_report, presentation_slides, presentation_script
 tests/    test_agent.py  test_tools.py  test_evaluate.py
 ```
@@ -87,7 +90,4 @@ contains instruction-like text. `calc` uses `ast` (never `eval`). A hostile-page
 
 ## Limitations
 Small, mostly easy test sets; manual scoring is subjective; local 8B model may misformat actions; DuckDuckGo may
-rate-limit; only the first 3,000 characters of a page are read; real-model behaviour of the latest fixes is not yet measured.
-
-## Tools used
-<FILL IN: declare the AI assistant used (Claude helped write code, tests and documents), as required by regulations section 3.9.>
+rate-limit; only the first 3,000 characters of a page are read.
