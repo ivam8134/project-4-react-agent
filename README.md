@@ -71,7 +71,7 @@ python -m pytest -q          # 20 tests; saved output: results/test_report.txt
 | Search-once baseline | 0.80 | 0.90 | 0.90 | 0.60 | 4.40 | 1 search |
 | ReAct agent | 0.80 | 0.90 | 0.80 | 0.70 | 3.60 | 4.8 |
 
-Earlier 10-question run (easy factual set): plain LLM 0.60, agent 0.70. See `docs/error_analysis.md`.
+Earlier 10-question run (easy factual set): plain LLM 0.60, agent 0.70. Full analysis: `docs/final_report.pdf`.
 
 ## Project structure
 ```
@@ -79,7 +79,7 @@ agent.py  main.py  tools.py  prompts.py  llm.py  baseline.py  baseline_search.py
 data/     test_questions_10.csv  test_questions_30.csv
 results/  30-question CSVs and traces, summary_table.csv, figures/, 10-question CSVs, comparison_10.*, test_report.txt
 notebooks/ 01_analysis.ipynb
-docs/     architecture, demo_guide, progress_report, error_analysis, presentation_slides, presentation_script
+docs/     final_report.pdf, report_src/ (LaTeX source), architecture.md, demo_guide.md
 tests/    test_agent.py  test_tools.py  test_evaluate.py
 ```
 
