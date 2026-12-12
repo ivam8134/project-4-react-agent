@@ -36,3 +36,6 @@ docs/report_src/*.log
 docs/report_src/*.out
 docs/report_src/*.toc
 docs/report_src/main.pdf
+
+# Recorded demo videos
+demo_video/

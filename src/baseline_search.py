@@ -27,14 +27,14 @@ Answer:"""
 OUT = "results/results_baseline_search_30.csv"
 
 
-def answer_once(question):
+def answer_once(question, model="llama3"):
     """Search with the question itself, then ask the model once. Return (answer, status)."""
     results = search(question)
     if results.startswith("Search error"):
         return results, "search_error"
     try:
         prompt = PROMPT.format(results=results, question=question)
-        return chat([{"role": "user", "content": prompt}]).strip(), "ok"
+        return chat([{"role": "user", "content": prompt}], model=model).strip(), "ok"
     except Exception as e:
         return f"LLM error: {e}", "llm_error"
 

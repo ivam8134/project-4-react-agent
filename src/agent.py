@@ -53,10 +53,15 @@ def redact(text):
     return SECRET_RE.sub("[REDACTED]", text)
 
 
-def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True, on_step=None):
+def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True, on_step=None,
+          on_event=None):
     """Run the ReAct loop. Returns a dict: answer, status, steps, tools_used, sources, trace.
     chat_fn can replace the LLM (used by the tests).
-    on_step, if given, is called with each trace entry as soon as it is complete (used by the web app)."""
+    on_step, if given, is called with each trace entry as soon as it is complete (used by the web app).
+    on_event, if given, is called as on_event(kind, data) at two moments inside a step, so a live
+    view can show what the agent is doing right now: "thinking" (the LLM is called) and
+    "tool_start" (the parsed action is about to be executed by Python)."""
+    emit = on_event or (lambda kind, data: None)
     chat_fn = chat_fn or ask_llm
     messages = [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": "Question: " + question}]
@@ -70,12 +75,11 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True, on_
     for step in range(1, max_steps + 1):
         if verbose:
             print(f"\n--- Step {step}/{max_steps} ---")
+        emit("thinking", {"step": step})
         try:
             text = chat_fn(messages, model)
         except Exception as e:                          # Ollama not running, model missing...
             answer, status = f"LLM error: {e}", "llm_error"
-            if verbose:
-                print(answer)
             break
 
         parsed = parse_output(text)
@@ -108,6 +112,7 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True, on_
             else:
                 done_actions.add((tool, arg))
                 tools_used.append(tool)
+                emit("tool_start", {"step": step, "thought": parsed["thought"], "tool": tool, "arg": arg})
                 if verbose:
                     print(f"Thought : {parsed['thought']}")
                     print(f"Action  : {tool}(\"{arg}\")")
@@ -120,8 +125,6 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True, on_
                 elif tool == "search":
                     seen_urls.extend(extract_urls(observation))
 
-        if verbose and (parsed["kind"] == "invalid" or observation.startswith("You already did")):
-            print("Model output:", text.strip()[:300])   # helps to see why a model loops
         entry["observation"] = observation
         trace.append(entry)
         if on_step:
