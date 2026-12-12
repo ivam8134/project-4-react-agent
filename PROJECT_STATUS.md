@@ -1,20 +1,24 @@
-# PROJECT_STATUS — Project 4 ReAct Agent (updated Dec 4, 2026)
+# PROJECT_STATUS — Project 4 ReAct Agent (updated Dec 11, 2026)
 
-## Phase 1 (MVP)
-- [x] Code written: tools.py, agent.py, prompts.py, main.py, evaluate.py, baseline.py
-- [x] 11 offline unit tests pass (calc safety, parsing, loop, max steps, unknown tool, LLM error)
-- [x] 10-question dataset (data/test_questions_10.csv) — sources to be double-checked by you
-- [ ] NOT YET TESTED on a real machine: live DuckDuckGo search, read on real pages, real Llama 3 via Ollama
-      (my sandbox has no internet and no Ollama)
-- [ ] Initial evaluation run (python evaluate.py --mode agent) — results must come from YOUR machine
-- [ ] Fill docs/progress_report.md section 5 with real numbers and screenshots
+## Done and verified
+- [x] Code: agent.py, tools.py, prompts.py, llm.py, main.py, baseline.py, evaluate.py, compare.py
+- [x] 20 offline unit tests pass in the sandbox (`results/test_report.txt`); they use a fake LLM, not the real model
+- [x] 10-question run on the group's machine (agent + baseline, Llama 3), manually reviewed: agent 7/10, baseline 6/10
+- [x] `data/test_questions_30.csv` (10 factual / 10 comparative / 10 multi-hop), shape tested
+- [x] Fixes (unit-tested only): double "Final Answer" cleaning, source tracking, JSONL traces + key redaction, tool-crash safety,
+      calc-only-for-arithmetic prompt rule, whole-word auto_match, multi-tool accuracy, per-dataset output files
+- [x] docs: error_analysis, final_report, presentation_slides, presentation_script, README, demo guide, progress report
+- [x] `results/comparison_10.csv/.png`, `results/evaluation_summary_{agent,baseline}_10.json` (computed from the real 10-question CSVs)
 
-## Phase 2 (next)
-- 30-question dataset (10 factual / 10 comparative / 10 multi-hop), harder than the 10 so the baseline is not at 100%
-- Baseline vs agent comparison, error analysis (8 cases), prompt-injection test page
-- Optional: second local model (e.g. mistral) instead of GPT-4o-mini
+## NOT done (needs Ollama + internet on your machine)
+- [ ] Re-run the 10 questions with the new code (prompt and parsing changed) — optional but recommended
+- [ ] Run the 30 questions: `python evaluate.py --mode agent|baseline --csv data/test_questions_30.csv`, then review the CSVs
+- [ ] Verify the 30 expected answers against their sources
+- [ ] Second model (GPT-4o-mini needs a key and is untested; or `--model mistral`)
+- [ ] Prompt-injection test on a hostile page; fill sections 8.2/9/10/11 of the report and the error table with real traces
+- [ ] Group names, "Tools used" declaration, screenshots, signature
+- [ ] Deliverables required by the booklet that are NOT produced here: 15–20 page signed report (docs/final_report.md is shorter),
+      8–12 page technical documentation, user manual, 10–15 slide .pptx/.pdf, demo_video.mp4, peer evaluations, flash drive + .rar
 
-## Phase 3: technical doc (8–12 p), report (15–20 p, 10+ refs), slides, flash-drive folder, .rar
 ## Known risks
-- DuckDuckGo HTML endpoint may rate-limit or return no results; fallback idea: `pip install ddgs`
-- Llama 3 8B may produce malformed actions; the loop handles it but success may drop
+- `ddgs` may rate-limit; Llama 3 8B may misformat actions; the 30 expected answers are unverified against live sources

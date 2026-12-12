@@ -1,4 +1,8 @@
 requests
 beautifulsoup4
 ollama
+ddgs
+matplotlib
 pytest
+# optional: only for gpt-* models (untested)
+# openai

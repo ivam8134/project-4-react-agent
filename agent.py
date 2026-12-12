@@ -3,42 +3,64 @@ import json
 import re
 from datetime import datetime
 
+from llm import chat
 from prompts import SYSTEM_PROMPT, FORMAT_REMINDER
 from tools import TOOLS
 
+URL_RE = re.compile(r'https?://[^\s)>\]"\']+')
+SECRET_RE = re.compile(r'(sk-[A-Za-z0-9_\-]{10,}|api[_-]?key\s*[=:]\s*\S+)', re.I)
+
 
 def ask_llm(messages, model):
-    """Send the conversation to the local Ollama model and return its text reply.
+    """Send the conversation to the LLM and return its text reply.
     The stop word 'Observation:' prevents the model from inventing observations."""
-    import ollama
-    response = ollama.chat(model=model, messages=messages,
-                           options={"temperature": 0.0, "stop": ["Observation:"]})
-    return response["message"]["content"]
+    return chat(messages, model=model, stop=["Observation:"])
+
+
+def clean_answer(text):
+    """Remove format leftovers ('I now know the final answer.', 'Thought:') from a final answer."""
+    text = re.sub(r'(?i)i now know the final answer\.?', '', text)
+    text = re.sub(r'(?im)^\s*(thought|final answer)\s*:\s*', '', text)
+    return " ".join(text.split()).strip()
 
 
 def parse_output(text):
     """Read the model output. Returns a dict with kind = 'final', 'action' or 'invalid'."""
     action = re.search(r'Action:\s*(\w+)\((.*)\)\s*$', text, re.MULTILINE)
-    final = re.search(r'Final Answer:\s*(.+)', text, re.DOTALL)
+    finals = list(re.finditer(r'Final Answer:\s*', text, re.I))
     thought = re.search(r'Thought:\s*(.+)', text)
     thought = thought.group(1).strip() if thought else ""
 
     # If both exist, the one that comes first wins.
-    if action and (not final or action.start() < final.start()):
+    if action and (not finals or action.start() < finals[0].start()):
         arg = action.group(2).strip().strip('"').strip("'")
         return {"kind": "action", "thought": thought, "tool": action.group(1), "arg": arg}
-    if final:
-        return {"kind": "final", "thought": thought, "answer": final.group(1).strip()}
+    if finals:
+        # the model sometimes writes "Final Answer:" twice: the LAST one is the real answer
+        answer = clean_answer(text[finals[-1].end():])
+        if answer:
+            return {"kind": "final", "thought": thought, "answer": answer}
     return {"kind": "invalid", "thought": thought}
 
 
+def extract_urls(text):
+    """Return the URLs written in a text (used to record the sources of an answer)."""
+    return [u.rstrip('.,;') for u in URL_RE.findall(text)]
+
+
+def redact(text):
+    """Hide anything that looks like an API key before it is written to a log file."""
+    return SECRET_RE.sub("[REDACTED]", text)
+
+
 def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True):
-    """Run the ReAct loop. Returns a dict: answer, status, steps, tools_used, trace.
+    """Run the ReAct loop. Returns a dict: answer, status, steps, tools_used, sources, trace.
     chat_fn can replace the LLM (used by the tests)."""
     chat_fn = chat_fn or ask_llm
     messages = [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": "Question: " + question}]
     trace, tools_used, done_actions = [], [], set()
+    read_urls, seen_urls = [], []                       # sources: pages read / pages returned by search
     answer, status = "Max steps reached. No reliable answer.", "max_steps"
 
     if verbose:
@@ -61,6 +83,7 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True):
             answer = parsed["answer"]
             status = "ok" if tools_used else "answered_without_tools"
             entry["action"] = "final_answer"
+            entry["final_answer"] = answer
             trace.append(entry)
             if verbose:
                 print(f"Thought : {parsed['thought']}")
@@ -83,7 +106,14 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True):
                 if verbose:
                     print(f"Thought : {parsed['thought']}")
                     print(f"Action  : {tool}(\"{arg}\")")
-                observation = TOOLS[tool](arg)          # Python runs the tool
+                try:
+                    observation = TOOLS[tool](arg)      # Python runs the tool
+                except Exception as e:                  # a tool must never crash the agent
+                    observation = f"Tool error: {e}"
+                if tool == "read" and arg.startswith("http"):
+                    read_urls.append(arg)
+                elif tool == "search":
+                    seen_urls.extend(extract_urls(observation))
 
         entry["observation"] = observation
         trace.append(entry)
@@ -96,12 +126,20 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True):
 
     if verbose and status == "max_steps":
         print("\n" + answer)
-    return {"question": question, "answer": answer, "status": status,
-            "steps": len(trace), "tools_used": tools_used, "trace": trace}
+    sources = list(dict.fromkeys(read_urls + seen_urls))    # pages read first, no duplicates
+    return {"question": question, "model": model, "answer": answer, "status": status,
+            "steps": len(trace), "tools_used": tools_used, "sources": sources, "trace": trace}
 
 
 def save_trace(result, path):
-    """Save one run (question, every step, final answer, status) as a readable JSON file."""
+    """Save one run (question, every step, final answer, sources, status) as a readable JSON file."""
     result = dict(result, saved_at=datetime.now().isoformat(timespec="seconds"))
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+        f.write(redact(json.dumps(result, ensure_ascii=False, indent=2)))
+
+
+def append_trace_jsonl(result, path):
+    """Append one run as ONE line of a JSONL file (all questions of an evaluation in one file)."""
+    result = dict(result, saved_at=datetime.now().isoformat(timespec="seconds"))
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(redact(json.dumps(result, ensure_ascii=False)) + "\n")
