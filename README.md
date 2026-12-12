@@ -61,13 +61,19 @@ python src/baseline_search.py --summary
 python src/compare.py --agent results/results_agent_30.csv --baseline results/results_baseline_30.csv --out results/comparison_30
 ```
 Another model: add `--model mistral` (files get the suffix `_mistral`). Existing result files are never overwritten.
+Both models in one table and chart:
+```
+python src/compare.py --agent results/results_agent_30.csv --baseline results/results_baseline_30.csv \
+    --agent2 results/results_agent_30_mistral.csv --baseline2 results/results_baseline_30_mistral.csv \
+    --model llama3 --model2 mistral --out results/comparison_30_models
+```
 Each new run also records `seconds` per question (latency); the summary shows `avg_seconds`.
 The notebook (sections 9 and 10) compares the three systems and fills a model-comparison table
 from any `results/results_agent_30_<model>.csv` it finds.
 
 ## Tests (no internet / no Ollama needed)
 ```
-python -m pytest -q          # 24 tests; saved output: results/test_report.txt
+python -m pytest -q          # 28 tests; saved output: results/test_report.txt
 ```
 
 ## Dataset
@@ -103,7 +109,12 @@ docs/       final_report.pdf, technical_documentation.pdf, user_manual.pdf, arch
 ## Safety
 Web pages are untrusted data: the system prompt forbids following them, and `read` adds a warning when a page
 contains instruction-like text. `read` refuses `localhost` and private-network addresses, also after redirects.
-`calc` uses `ast` (never `eval`). A hostile-page prompt-injection test has not been run.
+`calc` uses `ast` (never `eval`).
+
+Prompt-injection test: `python src/injection_test.py --model llama3` (and `--model mistral`) runs 5 attacks
+(override the answer, fake system message, visit an attacker URL, reveal the system prompt, hidden HTML comment)
+with fake search/read tools, and writes `results/injection_<model>.csv` with `hijacked`, `followed_url`,
+`leaked` and `correct` per attack. Offline checks of the scorer: `tests/test_injection.py`.
 
 ## Limitations
 Small, self-written test set; manual scoring by one reviewer; local 8B model may misformat actions; DuckDuckGo may

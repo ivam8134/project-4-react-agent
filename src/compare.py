@@ -3,6 +3,10 @@
 Usage:
   python src/compare.py --agent results/results_agent.csv --baseline results/results_baseline.csv --out results/comparison_10
   python src/compare.py --agent results/results_agent_30.csv --baseline results/results_baseline_30.csv --out results/comparison_30
+  Two models side by side (four rows):
+  python src/compare.py --agent results/results_agent_30.csv --baseline results/results_baseline_30.csv \
+      --agent2 results/results_agent_30_mistral.csv --baseline2 results/results_baseline_30_mistral.csv \
+      --model llama3 --model2 mistral --out results/comparison_30_models
 
 Only rows with manual_correct = yes/no are used. Nothing is invented: unreviewed files give "pending".
 Outputs: <out>.csv (table) and <out>.png (bar chart, needs matplotlib).
@@ -39,9 +43,17 @@ def main():
     p.add_argument("--agent", required=True)
     p.add_argument("--baseline", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--model", default="llama3", help="label of the first model")
+    p.add_argument("--agent2", help="agent results of a second model (optional)")
+    p.add_argument("--baseline2", help="baseline results of a second model (optional)")
+    p.add_argument("--model2", default="model 2", help="label of the second model")
     a = p.parse_args()
-    table = [line("Plain LLM (llama3)", load(a.baseline), "baseline"),
-             line("ReAct agent (llama3)", load(a.agent), "agent")]
+    table = [line(f"Plain LLM ({a.model})", load(a.baseline), "baseline"),
+             line(f"ReAct agent ({a.model})", load(a.agent), "agent")]
+    if a.baseline2:
+        table.append(line(f"Plain LLM ({a.model2})", load(a.baseline2), "baseline"))
+    if a.agent2:
+        table.append(line(f"ReAct agent ({a.model2})", load(a.agent2), "agent"))
     cols = ["system", "status", "questions", "reviewed", "success_rate", "avg_steps",
             "tool_accuracy", "human_score_avg"]
     with open(a.out + ".csv", "w", newline="", encoding="utf-8") as f:
@@ -55,12 +67,14 @@ def main():
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
-        names = [r["system"] for r in done]
-        fig, ax = plt.subplots(1, 2, figsize=(9, 3.6))
-        ax[0].bar(names, [r["success_rate"] for r in done], color=["#888", "#2a6fdb"][:len(done)] if len(done) == 2 else "#2a6fdb")
+        names = [r["system"].replace(" (", "\n(") for r in done]
+        palette = {"Plain LLM": "#888888", "ReAct agent": "#2a6fdb"}
+        colors = [palette[r["system"].split(" (")[0]] for r in done]
+        fig, ax = plt.subplots(1, 2, figsize=(9 if len(done) <= 2 else 11, 3.8))
+        ax[0].bar(names, [r["success_rate"] for r in done], color=colors)
         ax[0].set_ylim(0, 1); ax[0].set_title("Success rate (manual)")
         hs = [r["human_score_avg"] or 0 for r in done]
-        ax[1].bar(names, hs, color=["#888", "#2a6fdb"][:len(done)] if len(done) == 2 else "#2a6fdb")
+        ax[1].bar(names, hs, color=colors)
         ax[1].set_ylim(0, 5); ax[1].set_title("Human score (1-5)")
         for x in ax:
             x.tick_params(axis="x", labelsize=8)
