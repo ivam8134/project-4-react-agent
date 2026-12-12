@@ -1,3 +1,4 @@
+"""Builds docs/presentation.pptx. Run from the project root: python docs/slides_src/make_deck.py (needs python-pptx)."""
 from pptx import Presentation
 from pptx.util import Cm, Pt
 from pptx.dml.color import RGBColor
@@ -8,9 +9,9 @@ TX = RGBColor(0x22, 0x22, 0x22)
 MUTED = RGBColor(0x6B, 0x6B, 0x6B)
 ACC = RGBColor(0x4F, 0x86, 0xC6)
 FONT = "Arial"
-LOGO = "/home/user/repo/docs/report_src/figures/logo_official.png"
-ARCH = "/home/user/repo/docs/architecture_diagram.png"
-FIG = "/tmp/deck/"
+LOGO = "docs/report_src/figures/logo_official.png"
+ARCH = "docs/architecture_diagram.png"
+FIG = "docs/slides_src/"  # PNG copies of the report figures
 
 prs = Presentation()
 prs.slide_width, prs.slide_height = Cm(33.867), Cm(19.05)
@@ -251,5 +252,5 @@ text(s, Cm(2), Cm(6.5), Cm(29.8), Cm(5),
       ("Questions?", {"size": 24, "color": MUTED, "align": PP_ALIGN.CENTER}),
       ("github.com/ivam8134/project-4-react-agent", {"size": 16, "color": ACC, "align": PP_ALIGN.CENTER})])
 
-prs.save("/tmp/deck/presentation.pptx")
+prs.save("docs/presentation.pptx")
 print("slides:", count[0])

@@ -94,7 +94,7 @@ data/       test_questions_10.csv  test_questions_30.csv
 results/    reviewed CSVs, traces, summaries, figures/, test_report.txt
 notebooks/  01_analysis.ipynb
 docs/       final_report.pdf, technical_documentation.pdf, user_manual.pdf, architecture_diagram.png,
-            architecture.md, demo_guide.md, report_src/ and doc_src/ (LaTeX sources)
+            presentation.pptx/.pdf, architecture.md, demo_guide.md, sources in report_src/, doc_src/, slides_src/
 ```
 
 ## Safety
