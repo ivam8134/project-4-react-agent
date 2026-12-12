@@ -1,7 +1,9 @@
 """The three tools of the agent: search, read, calc."""
 import ast
+import ipaddress
 import operator
-from urllib.parse import urlparse, parse_qs
+import socket
+from urllib.parse import urljoin, urlparse, parse_qs
 
 import requests
 from bs4 import BeautifulSoup
@@ -43,13 +45,41 @@ def search(query):
         except Exception as e:                  # timeout, rate limit...
             last_error = str(e)
     return f"Search error: {last_error}"
+def is_public_url(url):
+    """Return True only if the URL is http(s) and its host resolves to public IP addresses.
+    Blocks localhost, private networks (10.x, 192.168.x, ...), link-local and other reserved
+    addresses, so a web page or the model cannot make the agent read internal services (SSRF)."""
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return False
+    try:
+        infos = socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80))
+    except (socket.gaierror, UnicodeError, ValueError):
+        return False
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if not ip.is_global:
+            return False
+    return True
+
+
 def read(url):
-    """Download a web page and return its text, truncated to 3000 characters."""
+    """Download a web page and return its text, truncated to 3000 characters.
+    Redirects are followed by hand (at most 3) so that every address is checked by is_public_url."""
     url = url.strip()
     if not url.startswith(("http://", "https://")):
         return "Read error: invalid URL (it must start with http:// or https://)."
     try:
-        r = requests.get(url, headers=HEADERS, timeout=10)
+        for _ in range(4):
+            if not is_public_url(url):
+                return "Read error: this address is not allowed (local or private network)."
+            r = requests.get(url, headers=HEADERS, timeout=10, allow_redirects=False)
+            if r.is_redirect and r.headers.get("Location"):
+                url = urljoin(url, r.headers["Location"])
+                continue
+            break
+        else:
+            return "Read error: too many redirects."
         r.raise_for_status()
     except requests.RequestException as e:
         return f"Read error: {e}"

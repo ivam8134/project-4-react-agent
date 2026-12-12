@@ -47,7 +47,7 @@ S8 Final Answer: Uranus has a larger diameter than Neptune.
 \end{lstlisting}
 
 \section{Prompts and configuration}\label{app:prompt}
-\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,caption={System prompt of the agent (\code{prompts.py}).},captionpos=b]
+\begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize,caption={System prompt of the agent (\code{src/prompts.py}).},captionpos=b]
 You are a research agent. You can use these tools:
 - search(query): returns the top-3 web results (title, URL, snippet)
 - read(url): returns the text of a web page (truncated to 3000 characters)
@@ -93,14 +93,16 @@ Baseline prompt & ``Answer the question in one short sentence. If you are not su
 \begin{lstlisting}[language={},basicstyle=\ttfamily\scriptsize]
 python -m venv venv && source venv/bin/activate && pip install -r requirements.txt
 ollama pull llama3
-python -m pytest -q                                               # 20 offline tests (fake LLM)
-python evaluate.py --mode agent    --csv data/test_questions_30.csv
-python evaluate.py --mode baseline --csv data/test_questions_30.csv
-python baseline_search.py                                        # second baseline: one search, one answer
+python -m pytest -q                                               # 23 offline tests (fake LLM)
+python src/evaluate.py --mode agent    --csv data/test_questions_30.csv
+python src/evaluate.py --mode baseline --csv data/test_questions_30.csv
+python src/baseline_search.py                                    # second baseline
 # review results/results_<mode>_30.csv: manual_correct (yes/no), human_score (1-5), notes
-python evaluate.py --mode agent --csv data/test_questions_30.csv --summary
-python baseline_search.py --summary
-python compare.py --agent results/results_agent_30.csv --baseline results/results_baseline_30.csv --out results/comparison_30
+python src/evaluate.py --mode agent --csv data/test_questions_30.csv --summary
+python src/baseline_search.py --summary
+python src/compare.py --agent results/results_agent_30.csv \
+       --baseline results/results_baseline_30.csv --out results/comparison_30
+python src/app.py                                                # web interface
 \end{lstlisting}
 
 \section{Evaluation checklist (Annex A of the regulations)}\label{app:checklist}
@@ -110,13 +112,13 @@ To be signed by the student. The ``Report evidence'' column states what this rep
 \toprule \hd{\#} & \hd{Description} & \hd{Report evidence} & \hd{Check}\\\midrule
 1 & Git repository, \code{README.md} with instructions & repository + Appendix~\ref{app:repro} & \ok\\
 2 & Code commented (docstrings) & docstrings in all modules & \ok\\
-3 & Technical documentation (8--12 pages) & separate document, not this report & \\
+3 & Technical documentation (8--12 pages) & separate document (\code{technical\_\-documentation.pdf}) & \ok\\
 4 & Final report (15--20 pages), 10+ references & this report; 19 references & \ok\\
 5 & Baseline comparison (at least 2 baselines) & two baselines: plain LLM and search-once (Table~\ref{tab:main}) & \ok\\
 6 & Quantitative evaluation (metrics table) & Table~\ref{tab:main} & \ok\\
 7 & Error analysis with concrete examples & Chapter~\ref{ch:errors}, Appendix~\ref{app:traces} & \ok\\
 8 & Ethics discussion (bias, privacy, limitations) & Section~\ref{sec:ethics} & \ok\\
-9 & Live demo & CLI (\code{main.py}), shown live at the defense & \ok\\
+9 & Live demo & web app (\code{app.py}) and CLI, shown live at the defense & \ok\\
 10 & Oral defense prepared (10--15 slides) & separate deliverable & \ok\\\bottomrule
 \end{tabular}\\[1.6em]
 Student: Ahmia Ikram \qquad Group: G1 \qquad 5th year AI Engineering\\[1.4em]

@@ -1,13 +1,14 @@
 """Second baseline (simple method): one web search, then one LLM answer. No ReAct loop.
 
 Put this file next to evaluate.py, then:
-  python baseline_search.py             run the 30 questions
+  python src/baseline_search.py             run the 30 questions
   (fill manual_correct and human_score in results/results_baseline_search_30.csv)
-  python baseline_search.py --summary   compute the metrics
+  python src/baseline_search.py --summary   compute the metrics
 """
 import argparse
 import csv
 import json
+import os
 
 from evaluate import FIELDS, auto_match, compute_summary
 from llm import chat
@@ -67,6 +68,7 @@ def summary():
 
 
 if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # run from the project root
     parser = argparse.ArgumentParser()
     parser.add_argument("--summary", action="store_true")
     summary() if parser.parse_args().summary else run()

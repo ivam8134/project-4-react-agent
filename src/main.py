@@ -1,5 +1,5 @@
 """Command-line interface of the ReAct agent.
-Usage:  python main.py "Your question"      or      python main.py   (interactive)"""
+Usage:  python src/main.py "Your question"      or      python src/main.py   (interactive)"""
 import argparse
 import os
 from datetime import datetime
@@ -51,4 +51,5 @@ def main():
 
 
 if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # run from the project root
     main()

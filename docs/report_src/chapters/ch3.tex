@@ -83,6 +83,7 @@ The system prompt (Appendix~\ref{app:prompt}) has four parts: (i)~the list of to
 \item \textbf{Format errors.} A reply that is neither an action nor a final answer gets a fixed reminder. An empty ``Final Answer:'' is treated as invalid.
 \item \textbf{Errors as observations.} Unknown tools, network failures and tool exceptions are converted to text; an LLM failure ends the run with status \code{llm\_error}.
 \item \textbf{Untrusted content.} Page text is labelled as untrusted data, the prompt forbids following it, \code{read} warns on typical injection phrases, \code{calc} cannot run code, and the step limit bounds the damage of a hijacked loop. These measures are \emph{designed but not experimentally validated}; no hostile page was built.
+\item \textbf{Private addresses.} \code{read} resolves the host name of every URL, including each redirect target, and refuses loopback, private-network, link-local and other non-public addresses, so neither a page nor the model can make the agent read internal services (server-side request forgery).
 \item \textbf{Logging.} Strings that look like API keys are redacted before a trace is written.
 \end{itemize}
 

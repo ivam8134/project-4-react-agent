@@ -1,22 +1,23 @@
 \section{Implementation}\label{ch:impl}
 \subsection{Project organisation and environment}
-The project is a plain Python package with one module per concern (Figure~\ref{fig:tree}). It needs Python 3.10+, the Ollama runtime with the \code{llama3} model (about 4.7~GB, the 8B-parameter default tag), and internet access for search. The dependencies are \code{requests}, \code{beautifulsoup4}, \code{ollama}, \code{ddgs}, \code{matplotlib} and \code{pytest}; the \code{openai} package is optional and only used for \code{gpt-*} model names. The analysis notebook was run with Python~3.13.
+The project is a plain Python package with one module per concern (Figure~\ref{fig:tree}). It needs Python 3.10+, the Ollama runtime with the \code{llama3} model (about 4.7~GB, the 8B-parameter default tag), and internet access for search. The dependencies, pinned to exact versions in \code{requirements.txt}, are \code{requests}, \code{beautifulsoup4}, \code{ollama}, \code{ddgs}, \code{matplotlib}, \code{pandas}, \code{gradio} and \code{pytest}; the \code{openai} package is optional and only used for \code{gpt-*} model names. The analysis notebook was run with Python~3.13.
 \begin{figure}[ht]\centering
 \begin{tcolorbox}[colback=wwhite!90!char,width=.94\textwidth]
 \begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
 project_4_react_agent/
-|-- agent.py      ReAct loop, output parser, trace saving, key redaction
-|-- tools.py      search, read, calc (+ legacy clean_ddg_url)
-|-- prompts.py    SYSTEM_PROMPT, FORMAT_REMINDER, BASELINE_PROMPT
-|-- llm.py        single LLM entry point (Ollama; optional OpenAI branch)
-|-- baseline.py   plain LLM, no tools
-|-- main.py       command-line interface (single question or interactive)
-|-- evaluate.py   run a CSV test set, then summarise the reviewed file
-|-- compare.py    baseline-vs-agent table (CSV) and chart (PNG)
+|-- src/
+|   |-- agent.py      ReAct loop, output parser, trace saving, key redaction
+|   |-- tools.py      search, read (with SSRF check), calc
+|   |-- prompts.py    SYSTEM_PROMPT, FORMAT_REMINDER, BASELINE_PROMPT
+|   |-- llm.py        single LLM entry point (Ollama; optional OpenAI branch)
+|   |-- main.py       command-line interface (single question or interactive)
+|   |-- app.py        web interface (Gradio), live step-by-step display
+|   |-- baseline.py, baseline_search.py   the two baselines
+|   |-- evaluate.py, compare.py           run, summarise and compare test sets
+|-- tests/        test_agent.py, test_tools.py, test_evaluate.py (23 tests)
 |-- data/         test_questions_10.csv, test_questions_30.csv
 |-- results/      reviewed CSVs, agent_traces_30.jsonl, summaries, figures/
-|-- tests/        test_agent.py, test_tools.py, test_evaluate.py (20 tests)
-|-- notebooks/    01_analysis.ipynb      docs/  architecture, reports, slides
+|-- notebooks/    01_analysis.ipynb      docs/  report, documentation, manual
 \end{lstlisting}
 \end{tcolorbox}
 \caption{Repository layout (abridged).}\label{fig:tree}
@@ -73,5 +74,8 @@ def _eval_node(node):
 \subsection{Logging and traces}
 Each trace entry stores the step number, thought, action, tool, tool input, observation and (for the last step) the final answer; the run record also stores the model, status, tools used and \code{sources}. Sources are the URLs read, followed by the URLs seen in search results, without duplicates. These traces made the error analysis of Chapter~\ref{ch:errors} possible. One defect of the source recorder is visible in them: URLs are extracted with a regular expression, so a closing parenthesis can be cut (e.g.\ \code{Parasite\_(2019\_film}), and advertisement redirect links returned by the search engine are recorded like any other URL.
 
+\subsection{User interfaces}
+Two front ends call the same \code{react} function. \code{main.py} is a command-line interface that prints each Thought, Action and Observation as it happens and saves the JSON trace in \code{logs/}. \code{app.py} is a small Gradio web page: the agent runs in a background thread and reports each completed step through an \code{on\_step} callback, so the page shows the reasoning step by step and then the answer, status, tools used and sources. The web interface and the address check of \code{read} (Section~\ref{sec:safety}) were added after the evaluation runs and do not change the agent's decisions, so the results of Chapter~\ref{ch:results} are unaffected.
+
 \subsection{Unit tests}
-The 20 \code{pytest} tests run offline in 0.12~s and use a fake LLM: they cover parsing of actions, final answers and invalid text, a calc-then-final run, unknown tools and invalid output, the step limit and repeated-action blocking, answers without tools, LLM failure, calculator safety and errors, URL validation, duplicate ``Final Answer'', source recording, tool crashes, JSONL and key redaction, the evaluation helpers, and the shape of the 30-question dataset. They validate the \emph{control logic}. They say nothing about how well Llama~3 reasons, and are not used as evidence in Chapter~\ref{ch:results}.
+The 23 \code{pytest} tests run offline in about 0.1~s and use a fake LLM: they cover parsing of actions, final answers and invalid text, a calc-then-final run, unknown tools and invalid output, the step limit and repeated-action blocking, answers without tools, LLM failure, calculator safety and errors, URL validation and the refusal of local and private addresses, the step callback used by the web interface, duplicate ``Final Answer'', source recording, tool crashes, JSONL and key redaction, the evaluation helpers, and the shape of the 30-question dataset. They validate the \emph{control logic}. They say nothing about how well Llama~3 reasons, and are not used as evidence in Chapter~\ref{ch:results}.

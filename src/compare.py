@@ -1,8 +1,8 @@
 """Compare reviewed result files (plain LLM baseline vs ReAct agent, and optionally other models).
 
 Usage:
-  python compare.py --agent results/results_agent.csv --baseline results/results_baseline.csv --out results/comparison_10
-  python compare.py --agent results/results_agent_30.csv --baseline results/results_baseline_30.csv --out results/comparison_30
+  python src/compare.py --agent results/results_agent.csv --baseline results/results_baseline.csv --out results/comparison_10
+  python src/compare.py --agent results/results_agent_30.csv --baseline results/results_baseline_30.csv --out results/comparison_30
 
 Only rows with manual_correct = yes/no are used. Nothing is invented: unreviewed files give "pending".
 Outputs: <out>.csv (table) and <out>.png (bar chart, needs matplotlib).
@@ -70,4 +70,5 @@ def main():
 
 
 if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # run from the project root
     main()

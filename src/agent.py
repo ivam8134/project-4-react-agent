@@ -53,9 +53,10 @@ def redact(text):
     return SECRET_RE.sub("[REDACTED]", text)
 
 
-def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True):
+def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True, on_step=None):
     """Run the ReAct loop. Returns a dict: answer, status, steps, tools_used, sources, trace.
-    chat_fn can replace the LLM (used by the tests)."""
+    chat_fn can replace the LLM (used by the tests).
+    on_step, if given, is called with each trace entry as soon as it is complete (used by the web app)."""
     chat_fn = chat_fn or ask_llm
     messages = [{"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": "Question: " + question}]
@@ -85,6 +86,8 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True):
             entry["action"] = "final_answer"
             entry["final_answer"] = answer
             trace.append(entry)
+            if on_step:
+                on_step(entry)
             if verbose:
                 print(f"Thought : {parsed['thought']}")
                 print(f"FINAL ANSWER: {answer}")
@@ -117,6 +120,8 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True):
 
         entry["observation"] = observation
         trace.append(entry)
+        if on_step:
+            on_step(entry)
         if verbose:
             print("Observation:", observation[:500] + ("..." if len(observation) > 500 else ""))
 

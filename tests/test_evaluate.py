@@ -1,6 +1,6 @@
 """Offline tests: answer cleaning, sources, JSONL traces, dataset shape, evaluation helpers."""
 import sys, os, csv, json
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 from agent import react, parse_output, clean_answer, append_trace_jsonl, redact
 from evaluate import auto_match, tool_accuracy_ok, compute_summary, make_tag
 

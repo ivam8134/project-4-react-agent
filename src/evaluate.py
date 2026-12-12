@@ -1,10 +1,10 @@
 """Evaluation of the agent and of the baseline on a CSV test set.
 
-Step 1 (run):      python evaluate.py --mode agent  --csv data/test_questions_30.csv
-                   python evaluate.py --mode baseline --csv data/test_questions_30.csv
+Step 1 (run):      python src/evaluate.py --mode agent  --csv data/test_questions_30.csv
+                   python src/evaluate.py --mode baseline --csv data/test_questions_30.csv
 Step 2 (review):   open results/results_<mode>_<tag>.csv, fill manual_correct (yes/no)
                    and human_score (1-5), after checking each answer against the source.
-Step 3 (summary):  python evaluate.py --mode agent --csv data/test_questions_30.csv --summary
+Step 3 (summary):  python src/evaluate.py --mode agent --csv data/test_questions_30.csv --summary
                    -> prints the metrics and writes results/evaluation_summary_<tag>.json
 
 <tag> = dataset size, plus the model name if it is not llama3 (e.g. "30" or "30_mistral").
@@ -130,6 +130,7 @@ def summary(mode, tag):
 
 
 if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # run from the project root
     p = argparse.ArgumentParser()
     p.add_argument("--mode", choices=["agent", "baseline"], default="agent")
     p.add_argument("--csv", default="data/test_questions_30.csv")

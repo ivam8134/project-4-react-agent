@@ -1,6 +1,6 @@
 """Tests of the ReAct loop with a FAKE LLM (no Ollama needed). They test the loop logic, not the real model."""
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 from agent import react, parse_output
 
 
@@ -41,3 +41,14 @@ def test_llm_error_is_handled():
     def broken(messages, model): raise ConnectionError("Ollama down")
     r = react("q", chat_fn=broken, verbose=False)
     assert r["status"] == "llm_error"
+
+
+def test_on_step_callback_receives_every_step():
+    """The web app relies on on_step being called once per trace entry, in order."""
+    replies = iter(['Thought: compute.\nAction: calc("2+2")',
+                    'Thought: I now know the final answer.\nFinal Answer: 4'])
+    seen = []
+    result = react("What is 2+2?", chat_fn=lambda m, model: next(replies), verbose=False,
+                   on_step=seen.append)
+    assert [e["step"] for e in seen] == [1, 2]
+    assert seen[-1]["final_answer"] == "4" and result["answer"] == "4"

@@ -1,6 +1,9 @@
 """Re-run only the rows of the search-once baseline that ended in search_error."""
 import csv
+import os
 import time
+
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # run from the project root
 
 from baseline_search import OUT, answer_once
 from evaluate import FIELDS, auto_match
