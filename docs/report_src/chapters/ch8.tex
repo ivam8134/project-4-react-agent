@@ -16,7 +16,7 @@ Success rate, average steps, tool accuracy, human score & \ok & Chapter~\ref{ch:
 Comparison with a plain LLM & \ok & same model, no tools\\
 Second baseline (checklist asks for $\ge 2$) & \ok & search-once baseline, \code{baseline\_search.py}\\
 Error analysis and trace logging (JSON) & \ok & Chapter~\ref{ch:errors}, \code{logs/}, JSONL\\
-Llama~3 vs.\ GPT-4o-mini comparison (``Good'' level) & \no & OpenAI branch untested, no paid API used; a free local model can be run with \code{--model}\\
+Llama~3 vs.\ GPT-4o-mini comparison (``Good'' level) & \no & OpenAI branch untested, no paid API used; partial local comparison with Mistral (9 questions, Section~\ref{sec:mistral})\\
 Prompt-injection test on a hostile page & \ok & 5 attacks, Section~\ref{sec:inject}: Llama~3 resisted 5/5; Mistral never finished a run\\
 Memory, multi-agent, MCP, Hugging Face Space (``Excellent'') & \no & not implemented\\\bottomrule
 \end{tabular}

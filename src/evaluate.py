@@ -50,20 +50,33 @@ def make_tag(csv_path, model):
     return base if model == "llama3" else f"{base}_{re.sub(r'[^A-Za-z0-9]+', '-', model)}"
 
 
-def run(mode, csv_path, model, limit):
-    """Run every question. A failing question is recorded, never crashes the whole run."""
+ERRORS = ("llm_error", "run_error")
+
+
+def run(mode, csv_path, model, limit, retry_errors=False):
+    """Run every question. A failing question is recorded, never crashes the whole run.
+    retry_errors: keep the questions of the existing result file that finished, and run
+    again only those that ended in an error (e.g. Ollama stopped during the run)."""
     tag = make_tag(csv_path, model)
+    kept = {}
     if os.path.exists(f"results/results_{mode}_{tag}.csv"):
-        raise SystemExit("Result file already exists. Rename it first.")
+        if not retry_errors:
+            raise SystemExit("Result file already exists. Rename it first (or add --retry-errors).")
+        with open(f"results/results_{mode}_{tag}.csv", encoding="utf-8-sig") as f:
+            kept = {r["question"]: r for r in csv.DictReader(f) if r["status"] not in ERRORS}
+        print(f"Keeping {len(kept)} finished questions; re-running the others.")
     os.makedirs("results", exist_ok=True)
     os.makedirs("logs", exist_ok=True)
     with open(csv_path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))[:limit]
     jsonl = f"results/{mode}_traces_{tag}.jsonl"
-    if mode == "agent":                                     # only the agent writes traces
+    if mode == "agent" and not kept:                        # only the agent writes traces
         open(jsonl, "w").close()                            # start a fresh traces file
     out, path = [], f"results/results_{mode}_{tag}.csv"
     for i, row in enumerate(rows, 1):
+        if row["question"] in kept:                         # --retry-errors: already done
+            out.append(kept[row["question"]])
+            continue
         print(f"\n===== Question {i}/{len(rows)} =====")
         sources = []
         start = time.perf_counter()                          # wall-clock time of this question
@@ -94,6 +107,10 @@ def run(mode, csv_path, model, limit):
             writer = csv.DictWriter(f, fieldnames=FIELDS)
             writer.writeheader()
             writer.writerows(out)
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(out)
     print(f"\nSaved {path} ({len(out)} questions). Now review it manually (manual_correct, human_score).")
 
 
@@ -146,8 +163,10 @@ if __name__ == "__main__":
     p.add_argument("--model", default="llama3")
     p.add_argument("--limit", type=int, default=100)
     p.add_argument("--summary", action="store_true")
+    p.add_argument("--retry-errors", action="store_true",
+                   help="re-run only the questions that ended in an LLM/run error")
     a = p.parse_args()
     if a.summary:
         summary(a.mode, make_tag(a.csv, a.model))
     else:
-        run(a.mode, a.csv, a.model, a.limit)
+        run(a.mode, a.csv, a.model, a.limit, a.retry_errors)
