@@ -734,7 +734,7 @@ async function icon(Comp, color, size = 256) {
   // ===== 26. FUTURE WORK =====
   {
     const s = content("Conclusion", "07 · Conclusion", "Future work, driven by the error analysis",
-      "Every item here comes from an observed failure. For evaluation: repeated runs, a second reviewer, and above all a second local model on the full 30 questions. Mistral first needs the prompt and repeat guard adapted, since it never followed the format in the injection test; that run is not done yet. The harder 10-question set is ready. For tools: a tolerant calculator that strips separators and adds sqrt, and better page extraction. For control: a forced final answer on the last step, a self-check that the answer matches the question, and reading a second result before giving up. Extensions like memory, MCP tools and a public demo are not implemented.");
+      "Every item here comes from an observed failure. For evaluation: repeated runs, a second reviewer, and above all a second local model on the full 30 questions. A first Mistral run was partial: Ollama stopped during question 10, so only the 9 factual questions it completed count; questions 10 to 30 are excluded, not counted as wrong. On those 9, Mistral got 2 right against 8 for Llama 3, gave a final answer only twice, used 6.9 steps against 2.9, and had 30 blocked repeated actions against 1: the same looping as in the injection test. So the prompt and the repeat guard must be adapted before a full comparison. The harder 10-question set is ready. For tools: a tolerant calculator that strips separators and adds sqrt, and better page extraction. For control: a forced final answer on the last step, a self-check that the answer matches the question, and reading a second result before giving up. Extensions like memory, MCP tools and a public demo are not implemented.");
     const c4 = [
       ["flask", "lav", "Evaluation", ["Repeated runs and a second reviewer", "Run the harder 10-question set (prepared)", "Longer injection test on real pages"]],
       ["tool", "peach", "Tools", ["Tolerant calc: strip commas, add sqrt", "Extract main content, not the first 3,000 chars", "Prefer authoritative sources, drop ad links"]],
@@ -749,8 +749,8 @@ async function icon(Comp, color, size = 256) {
       T(s, bullets(items, { psa: 8 }), x + 0.25, 2.85, 2.45, 2.4, { size: 13.5 });
     });
     card(s, 0.6, 5.6, 12.1, 1.15, K.lav50, { line: K.lav300, lw: 1, noShadow: true });
-    pill(s, "SLOT · second model", 0.85, 5.82, 2.3, "lav", { size: 11 });
-    T(s, [{ text: "Mistral (7B) on the 30 questions: ", options: { bold: true, color: K.ink } }, { text: "not run yet. The prompt and repeat guard must first be adapted, since Mistral never followed the ReAct format in the injection test. Results will be added here when available." }], 3.35, 5.6, 9.2, 1.15, { size: 13.5, color: K.ink2, valign: "middle" });
+    pill(s, "Second model · partial run", 0.85, 5.82, 2.3, "lav", { size: 11 });
+    T(s, [{ text: "Mistral (7B), partial run: ", options: { bold: true, color: K.ink } }, { text: "Ollama stopped at question 10, so only 9 factual questions count. 2/9 correct vs 8/9 for Llama 3; final answer 2/9 times; 6.9 vs 2.9 steps; 30 vs 1 blocked repeats. Same looping as in the injection test: adapt the prompt first." }], 3.35, 5.6, 9.2, 1.15, { size: 13.5, color: K.ink2, valign: "middle" });
   }
 
   // ===== 27. REQUIREMENTS =====
