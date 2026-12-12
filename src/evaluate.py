@@ -62,7 +62,7 @@ def run(mode, csv_path, model, limit):
     jsonl = f"results/{mode}_traces_{tag}.jsonl"
     if mode == "agent":                                     # only the agent writes traces
         open(jsonl, "w").close()                            # start a fresh traces file
-    out = []
+    out, path = [], f"results/results_{mode}_{tag}.csv"
     for i, row in enumerate(rows, 1):
         print(f"\n===== Question {i}/{len(rows)} =====")
         sources = []
@@ -89,12 +89,12 @@ def run(mode, csv_path, model, limit):
                     "auto_match": auto_match(row["expected_answer"], answer),
                     "manual_correct": "", "human_score": "", "notes": "",
                     "seconds": round(time.perf_counter() - start, 1)})
-    path = f"results/results_{mode}_{tag}.csv"
-    with open(path, "w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS)
-        writer.writeheader()
-        writer.writerows(out)
-    print(f"\nSaved {path}. Now review it manually (manual_correct, human_score).")
+        # save after EVERY question, so Ctrl+C keeps the questions already done
+        with open(path, "w", newline="", encoding="utf-8-sig") as f:
+            writer = csv.DictWriter(f, fieldnames=FIELDS)
+            writer.writeheader()
+            writer.writerows(out)
+    print(f"\nSaved {path} ({len(out)} questions). Now review it manually (manual_correct, human_score).")
 
 
 def compute_summary(rows, mode):
