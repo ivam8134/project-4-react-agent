@@ -50,6 +50,8 @@ def make_tag(csv_path, model):
 def run(mode, csv_path, model, limit):
     """Run every question. A failing question is recorded, never crashes the whole run."""
     tag = make_tag(csv_path, model)
+    if os.path.exists(f"results/results_{mode}_{tag}.csv"):
+        raise SystemExit("Result file already exists. Rename it first.")
     os.makedirs("results", exist_ok=True)
     os.makedirs("logs", exist_ok=True)
     with open(csv_path, encoding="utf-8") as f:
