@@ -20,4 +20,4 @@ until a final answer or 8 steps. Three tools: search, read, calc. Local Llama 3,
 saved as a JSON trace with its sources. Web pages are treated as untrusted data."
 
 ## What to show
-Terminal run -> JSON file in logs/ -> data/test_questions_30.csv -> tests passing -> results/figures/fig1_success_by_type.png.
+Terminal run -> JSON file in logs/ -> data/test_questions_30.csv -> tests passing -> results/comparison_10.png.
