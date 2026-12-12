@@ -10,8 +10,8 @@
 ## Demo questions
 1. `python src/main.py "Compute 17% of 2350."` -> uses calc, answer 399.5
 2. `python src/main.py "In what year did the Berlin Wall fall?"` -> search, final answer 1989
-3. `python src/main.py "Who was the first president of Algeria?"` -> in the reviewed 10-question run the agent FAILED this one
-   ("could not find enough evidence"): a good, honest failure case to show.
+3. `python src/main.py "In what year did Algeria gain independence from France?"` -> in the reviewed 30-question run the agent
+   got this one WRONG while the plain LLM and the search-once baseline got it right: a good, honest failure case to show.
 (The workflow is not guaranteed: show what actually happens, including any error.)
 
 ## What to say (30 s)

@@ -7,3 +7,7 @@ ReAct agent,overall,30.0,0.8,3.6,4.8
 ReAct agent,factual,10.0,0.9,4.2,3.1
 ReAct agent,comparative,10.0,0.8,3.2,6.0
 ReAct agent,multi-hop,10.0,0.7,3.4,5.3
+Search once,overall,30.0,0.8,4.4,1.0
+Search once,factual,10.0,0.9,4.7,1.0
+Search once,comparative,10.0,0.9,4.7,1.0
+Search once,multi-hop,10.0,0.6,3.8,1.0
