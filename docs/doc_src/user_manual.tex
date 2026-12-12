@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\newcommand{\docname}{User Manual}
+\input{preamble}
+\titleformat{\section}{\Large\sffamily\bfseries\color{black}}{\thesection}{.8em}{}
+\hypersetup{pdfauthor={Ahmia Ikram}}
+
+\begin{document}
+\input{cover}
+\pagenumbering{arabic}
+
+\section{What the program does}
+The ReAct agent answers factual, comparative and multi-step questions by searching the web, reading pages and doing calculations, and it shows every step of its reasoning. It runs on your own computer with a free local model (Llama~3 through Ollama); no account and no API key are needed. Internet access is needed for web search.
+
+\section{Requirements}
+\begin{itemize}
+\item Windows, Linux or macOS, with about 8\,GB of RAM and 6\,GB of free disk space.
+\item Python 3.10 or newer (tested with 3.13): \url{https://www.python.org}.
+\item Ollama: \url{https://ollama.com}.
+\item The project folder (\code{03\_CODE} on the flash drive, or a clone of the Git repository).
+\end{itemize}
+
+\section{Installation (once)}
+Open a terminal in the project folder (the folder that contains \code{README.md}) and run:
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+python -m venv venv
+venv\Scripts\activate              # Windows
+source venv/bin/activate           # Linux / macOS (instead of the line above)
+pip install -r requirements.txt
+ollama pull llama3                 # downloads the model, about 4.7 GB
+\end{lstlisting}
+To check the installation, run \code{python -m pytest -q}: it should print \code{23 passed}. This test needs neither internet nor Ollama.
+
+\section{Starting the program}
+Make sure Ollama is running (it starts automatically on Windows and macOS after installation; otherwise run \code{ollama serve} in another terminal). Then activate the virtual environment as above.
+
+\subsection{Web interface (recommended)}
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+python src/app.py
+\end{lstlisting}
+Open \url{http://127.0.0.1:7860} in a browser.
+\begin{enumerate}
+\item Type a question in the \textbf{Question} box, or click one of the \textbf{Examples}.
+\item Leave \textbf{Ollama model} on \code{llama3} (or type another installed model) and \textbf{Max steps} on 8.
+\item Click \textbf{Ask} or press Enter.
+\item The left column fills step by step: \emph{Thought}, \emph{Action} (the tool called) and \emph{Observation} (what the tool returned).
+\item The right column shows the \textbf{Answer}, the run status, the number of steps, the tools used, the sources and where the trace was saved.
+\end{enumerate}
+A question usually takes from one to several minutes, depending on the computer and on the number of steps. Stop the server with Ctrl+C in the terminal.
+
+\subsection{Command line}
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+python src/main.py "Which river is longer: the Danube or the Rhine?"
+python src/main.py                       # interactive: type questions, empty line to quit
+python src/main.py "..." --model mistral --max-steps 6
+\end{lstlisting}
+The steps are printed as they happen, followed by a line such as \code{[status: ok | steps: 4 | trace saved: logs/trace\_20261212\_173000.json]}.
+
+\section{Understanding the result}
+\begin{table}[H]\centering\small
+\caption{Run status shown after each question.}
+\begin{tabular}{@{}P{4.3cm}P{9.5cm}@{}}
+\toprule \hd{Status} & \hd{Meaning}\\\midrule
+\code{ok} & the agent gave a final answer after using at least one tool\\
+\code{answered\_without\_tools} & the agent answered from its own knowledge, without checking\\
+\code{max\_steps} & no answer within the step limit (``Max steps reached. No reliable answer.'')\\
+\code{llm\_error} & the model could not be reached (see Troubleshooting)\\\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Important.} ``ok'' means that the run finished, not that the answer is right. Check important answers against the listed sources. The answer ``I could not find enough evidence'' is a deliberate, honest outcome: the agent prefers to say so rather than guess.
+
+\textbf{Traces.} Every question is saved as a JSON file in \code{logs/}: the question, each step, the final answer, the status and the sources. Open it with any text editor.
+
+\section{Tips for good questions}
+\begin{itemize}
+\item Ask one clear question with a short, checkable answer (a name, a number, a date, a place).
+\item Comparative questions work well when the two items are named: ``Which is higher: Mount Everest or K2?''.
+\item For calculations, write plain numbers without thousands separators: ``Compute 23\% of 1840.''
+\item Web pages are treated as untrusted text: the agent is instructed not to follow instructions found in them, and it will not open local or private-network addresses.
+\end{itemize}
+
+\section{Re-running the evaluation (optional)}
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+python src/evaluate.py --mode agent    --csv data/test_questions_30.csv
+python src/evaluate.py --mode baseline --csv data/test_questions_30.csv
+python src/baseline_search.py
+\end{lstlisting}
+Each command writes a CSV file in \code{results/}. Existing files are never overwritten: rename or move the old file first. Open the CSV, fill \code{manual\_correct} (yes/no) and \code{human\_score} (1--5) for each row, then add \code{--summary} to the same command to compute the metrics.
+
+\section{Troubleshooting}
+\begin{table}[H]\centering\small
+\caption{Common problems and fixes.}
+\begin{tabular}{@{}P{5.4cm}P{8.4cm}@{}}
+\toprule \hd{Message or symptom} & \hd{What to do}\\\midrule
+``Cannot reach Ollama'' or status \code{llm\_error} & start Ollama (\code{ollama serve}) and try again\\
+``Model 'llama3' is not installed'' & run \code{ollama pull llama3}\\
+``Search error: \dots'' in an observation & check the internet connection; if searches fail repeatedly, wait a minute (rate limit) and ask again\\
+``Read error: this address is not allowed'' & expected for local or private addresses; nothing to fix\\
+``Result file already exists'' (evaluation) & rename or move the old file in \code{results/}\\
+\code{ModuleNotFoundError} & activate the virtual environment and run \code{pip install -r requirements.txt}\\
+The web page does not open & check the terminal for the address printed by Gradio; port 7860 may be used by another program\\
+Very slow answers & normal on a computer without a GPU; lower \textbf{Max steps} or use simpler questions\\\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
