@@ -237,7 +237,7 @@ bullets(s, ["Small self-written test set, one reviewer, one run, one model",
 
 # 14 Conclusion
 s = new_slide("Conclusion and future work")
-bullets(s, ["A working, traceable ReAct agent with three tools, two interfaces and 23 tests",
+bullets(s, ["A working, traceable ReAct agent with three tools, two interfaces and 24 tests",
             "Tools: 0.43 → 0.80 success; simple retrieval explains most of the gain",
             "Remaining errors are mainly control errors of a small model",
             "Next steps:",

@@ -237,7 +237,7 @@ ReAct agent & 0.80 & 0.90 & 0.80 & 0.70 & 3.60 & 4.8\\\bottomrule
 
 %======================================================================
 \section{Testing}
-\code{python -m pytest -q} runs 23 tests in about 0.1\,s, offline: no internet and no Ollama are needed, because the LLM is replaced by scripted replies (\code{chat\_fn}). The tests cover the parser (actions, final answers, invalid text, duplicate final answers), the loop (calc-then-answer, unknown tool, step limit, repeated actions, answer without tools, LLM failure, tool crash, step callback), the tools (calculator safety and errors, URL validation, refusal of local and private addresses), traces (JSONL, key redaction) and the evaluation helpers and dataset shape. They check the control logic only; the quality of the model's reasoning is measured by the evaluation, not by tests. The last test output is kept in \code{results/test\_report.txt}.
+\code{python -m pytest -q} runs 24 tests in about 0.1\,s, offline: no internet and no Ollama are needed, because the LLM is replaced by scripted replies (\code{chat\_fn}). The tests cover the parser (actions, final answers, invalid text, duplicate final answers), the loop (calc-then-answer, unknown tool, step limit, repeated actions, answer without tools, LLM failure, tool crash, step callback), the tools (calculator safety and errors, URL validation, refusal of local and private addresses), traces (JSONL, key redaction) and the evaluation helpers (including the latency field) and dataset shape. They check the control logic only; the quality of the model's reasoning is measured by the evaluation, not by tests. The last test output is kept in \code{results/test\_report.txt}.
 
 %======================================================================
 \section{Installation, configuration and reproducibility}
@@ -246,7 +246,7 @@ python -m venv venv
 venv\Scripts\activate                 # Linux/Mac: source venv/bin/activate
 pip install -r requirements.txt
 ollama pull llama3
-python -m pytest -q                  # 23 tests
+python -m pytest -q                  # 24 tests
 python src/app.py                    # web page on http://127.0.0.1:7860
 python src/main.py "Which river is longer: the Danube or the Rhine?"
 python src/evaluate.py --mode agent --csv data/test_questions_30.csv

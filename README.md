@@ -61,10 +61,13 @@ python src/baseline_search.py --summary
 python src/compare.py --agent results/results_agent_30.csv --baseline results/results_baseline_30.csv --out results/comparison_30
 ```
 Another model: add `--model mistral` (files get the suffix `_mistral`). Existing result files are never overwritten.
+Each new run also records `seconds` per question (latency); the summary shows `avg_seconds`.
+The notebook (sections 9 and 10) compares the three systems and fills a model-comparison table
+from any `results/results_agent_30_<model>.csv` it finds.
 
 ## Tests (no internet / no Ollama needed)
 ```
-python -m pytest -q          # 23 tests; saved output: results/test_report.txt
+python -m pytest -q          # 24 tests; saved output: results/test_report.txt
 ```
 
 ## Dataset

@@ -7,7 +7,7 @@ This project built a local ReAct agent with three tools---\code{search}, \code{r
 \caption{Course requirements for Project 4 and their status. Only the ``done'' items are supported by project files.}\label{tab:cover}
 \begin{tabular}{@{}P{6.4cm}cP{5.3cm}@{}}
 \toprule \hd{Requirement} & \hd{Status} & \hd{Evidence / note}\\\midrule
-ReAct loop (Thought, Action, Observation), 8 steps & \ok & \code{agent.py}, 23 unit tests\\
+ReAct loop (Thought, Action, Observation), 8 steps & \ok & \code{agent.py}, 24 unit tests\\
 Tools search, read, calc; top-3, 3{,}000 chars, $T=0$ & \ok & \code{tools.py}, \code{llm.py}\\
 CLI showing reasoning in real time & \ok & \code{main.py}\\
 Web interface for interactive testing & \ok & \code{app.py} (Gradio)\\
@@ -16,7 +16,7 @@ Success rate, average steps, tool accuracy, human score & \ok & Chapter~\ref{ch:
 Comparison with a plain LLM & \ok & same model, no tools\\
 Second baseline (checklist asks for $\ge 2$) & \ok & search-once baseline, \code{baseline\_search.py}\\
 Error analysis and trace logging (JSON) & \ok & Chapter~\ref{ch:errors}, \code{logs/}, JSONL\\
-Llama~3 vs.\ GPT-4o-mini comparison (``Good'' level) & \no & OpenAI branch exists but untested; no paid API used\\
+Llama~3 vs.\ GPT-4o-mini comparison (``Good'' level) & \no & OpenAI branch untested, no paid API used; a free local model can be run with \code{--model}\\
 Prompt-injection test on a hostile page & \no & defences designed, not tested\\
 Memory, multi-agent, MCP, Hugging Face Space (``Excellent'') & \no & not implemented\\\bottomrule
 \end{tabular}

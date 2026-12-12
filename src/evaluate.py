@@ -8,6 +8,8 @@ Step 3 (summary):  python src/evaluate.py --mode agent --csv data/test_questions
                    -> prints the metrics and writes results/evaluation_summary_<tag>.json
 
 <tag> = dataset size, plus the model name if it is not llama3 (e.g. "30" or "30_mistral").
+Each row also records "seconds", the wall-clock time of the question (latency on your machine).
+Second model (free, local): ollama pull mistral, then add --model mistral to the three steps.
 Old result files (results_agent.csv, results_baseline.csv) are never overwritten.
 """
 import argparse
@@ -15,13 +17,14 @@ import csv
 import json
 import os
 import re
+import time
 
 from agent import react, save_trace, append_trace_jsonl
 from baseline import plain_answer
 
 FIELDS = ["question", "type", "expected_answer", "expected_tool", "model_answer", "status",
           "steps", "tools_used", "tool_ok", "sources", "auto_match", "manual_correct",
-          "human_score", "notes"]
+          "human_score", "notes", "seconds"]
 
 
 def normalize(text):
@@ -62,6 +65,7 @@ def run(mode, csv_path, model, limit):
     for i, row in enumerate(rows, 1):
         print(f"\n===== Question {i}/{len(rows)} =====")
         sources = []
+        start = time.perf_counter()                          # wall-clock time of this question
         try:
             if mode == "agent":
                 result = react(row["question"], model=model)
@@ -82,7 +86,8 @@ def run(mode, csv_path, model, limit):
                     "tools_used": " ".join(used), "tool_ok": tool_ok,
                     "sources": " | ".join(sources[:5]),
                     "auto_match": auto_match(row["expected_answer"], answer),
-                    "manual_correct": "", "human_score": "", "notes": ""})
+                    "manual_correct": "", "human_score": "", "notes": "",
+                    "seconds": round(time.perf_counter() - start, 1)})
     path = f"results/results_{mode}_{tag}.csv"
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
@@ -104,6 +109,9 @@ def compute_summary(rows, mode):
             d["avg_steps"] = round(sum(int(r["steps"]) for r in rs) / len(rs), 2)
             d["tool_accuracy"] = round(sum(r["tool_ok"] == "yes" for r in rs) / len(rs), 3)
             d["status_counts"] = {s: sum(r["status"] == s for r in rs) for s in sorted({r["status"] for r in rs})}
+        secs = [float(r["seconds"]) for r in rs if (r.get("seconds") or "").strip()]
+        if secs:                                            # files from before this column have none
+            d["avg_seconds"] = round(sum(secs) / len(secs), 1)
         scores = [int(r["human_score"]) for r in rs if r["human_score"].strip().isdigit()]
         if scores:
             d["human_score_avg"] = round(sum(scores) / len(scores), 2)

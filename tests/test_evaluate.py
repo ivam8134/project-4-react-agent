@@ -60,6 +60,14 @@ def test_tag_and_summary():
              "steps": "5", "tool_ok": "yes", "status": "ok"}]
     s = compute_summary(rows, "agent")["overall"]
     assert s["success_rate"] == 0.5 and s["avg_steps"] == 4.0 and s["human_score_avg"] == 3.0
+    assert "avg_seconds" not in s                       # old files have no "seconds" column
+
+def test_summary_reports_latency():
+    rows = [{"type": "factual", "manual_correct": "yes", "human_score": "4", "auto_match": "yes",
+             "steps": "2", "tool_ok": "yes", "status": "ok", "seconds": "10.0"},
+            {"type": "factual", "manual_correct": "yes", "human_score": "4", "auto_match": "yes",
+             "steps": "2", "tool_ok": "yes", "status": "ok", "seconds": "20.0"}]
+    assert compute_summary(rows, "agent")["overall"]["avg_seconds"] == 15.0
 
 def test_dataset_30_shape():
     path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "test_questions_30.csv")
