@@ -1,0 +1,11 @@
+question,expected_answer,type,expected_tool,source
+Which river flows through the capital city of the country that won the 2018 FIFA World Cup?,Seine,multi-hop,search,Wikipedia: 2018 FIFA World Cup; Paris
+Who was the president of the United States when the author of Les Misérables died?,Grover Cleveland,multi-hop,search,Wikipedia: Victor Hugo (died 22 May 1885); Grover Cleveland (from 4 March 1885)
+What is the atomic number of the chemical element named after the country where Marie Curie was born?,84,multi-hop,search,Wikipedia: Marie Curie; Polonium
+What is the currency of the country that hosted the 2010 FIFA World Cup?,South African rand,multi-hop,search,Wikipedia: 2010 FIFA World Cup; South African rand
+How many years separate the founding of Harvard University and the independence of Algeria?,326,computation,search calc,Wikipedia: Harvard University (1636); Algeria (1962)
+How many years before Alan Turing's birth was the university where he earned his PhD founded?,166,computation,search calc,Wikipedia: Alan Turing (born 1912; PhD Princeton); Princeton University (1746)
+What is the sum of the atomic numbers of iron and gold?,105,computation,search calc,Wikipedia: Iron (26); Gold (79)
+"How many months after the paper ""Attention Is All You Need"" (arXiv 1706.03762) was the ReAct paper (arXiv 2210.03629) posted?",64,computation,search calc,arXiv identifiers YYMM: June 2017 to October 2022
+"What is the square root of the atomic number of tungsten, rounded to two decimal places?",8.60,computation,search calc,Wikipedia: Tungsten (74)
+How many years before the Eiffel Tower was completed was the Statue of Liberty dedicated?,3,computation,search calc,Wikipedia: Statue of Liberty (1886); Eiffel Tower (1889)

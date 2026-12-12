@@ -58,6 +58,9 @@ python src/baseline_search.py                    # second baseline: one search, 
 python src/evaluate.py --mode agent    --csv data/test_questions_30.csv --summary
 python src/evaluate.py --mode baseline --csv data/test_questions_30.csv --summary
 python src/baseline_search.py --summary
+# harder set (3 hops or a computation; one search should not be enough):
+python src/evaluate.py --mode agent --csv data/test_questions_hard10.csv
+python src/baseline_search.py --csv data/test_questions_hard10.csv   # also saves its search results
 python src/compare.py --agent results/results_agent_30.csv --baseline results/results_baseline_30.csv --out results/comparison_30
 ```
 Another model: add `--model mistral` (files get the suffix `_mistral`). Existing result files are never overwritten.

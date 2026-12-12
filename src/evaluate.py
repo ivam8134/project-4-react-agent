@@ -70,7 +70,7 @@ def run(mode, csv_path, model, limit, retry_errors=False):
     with open(csv_path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))[:limit]
     jsonl = f"results/{mode}_traces_{tag}.jsonl"
-    if not kept:
+    if mode == "agent" and not kept:                        # only the agent writes traces
         open(jsonl, "w").close()                            # start a fresh traces file
     out, path = [], f"results/results_{mode}_{tag}.csv"
     for i, row in enumerate(rows, 1):
