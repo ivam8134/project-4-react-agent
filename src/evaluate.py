@@ -60,7 +60,8 @@ def run(mode, csv_path, model, limit):
     with open(csv_path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))[:limit]
     jsonl = f"results/{mode}_traces_{tag}.jsonl"
-    open(jsonl, "w").close()                                # start a fresh traces file
+    if mode == "agent":                                     # only the agent writes traces
+        open(jsonl, "w").close()                            # start a fresh traces file
     out = []
     for i, row in enumerate(rows, 1):
         print(f"\n===== Question {i}/{len(rows)} =====")
