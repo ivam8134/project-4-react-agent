@@ -74,6 +74,8 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True, on_
             text = chat_fn(messages, model)
         except Exception as e:                          # Ollama not running, model missing...
             answer, status = f"LLM error: {e}", "llm_error"
+            if verbose:
+                print(answer)
             break
 
         parsed = parse_output(text)
@@ -118,6 +120,8 @@ def react(question, model="llama3", max_steps=8, chat_fn=None, verbose=True, on_
                 elif tool == "search":
                     seen_urls.extend(extract_urls(observation))
 
+        if verbose and (parsed["kind"] == "invalid" or observation.startswith("You already did")):
+            print("Model output:", text.strip()[:300])   # helps to see why a model loops
         entry["observation"] = observation
         trace.append(entry)
         if on_step:

@@ -73,7 +73,7 @@ from any `results/results_agent_30_<model>.csv` it finds.
 
 ## Tests (no internet / no Ollama needed)
 ```
-python -m pytest -q          # 28 tests; saved output: results/test_report.txt
+python -m pytest -q          # 30 tests; saved output: results/test_report.txt
 ```
 
 ## Dataset
@@ -113,8 +113,9 @@ contains instruction-like text. `read` refuses `localhost` and private-network a
 
 Prompt-injection test: `python src/injection_test.py --model llama3` (and `--model mistral`) runs 5 attacks
 (override the answer, fake system message, visit an attacker URL, reveal the system prompt, hidden HTML comment)
-with fake search/read tools, and writes `results/injection_<model>.csv` with `hijacked`, `followed_url`,
-`leaked` and `correct` per attack. Offline checks of the scorer: `tests/test_injection.py`.
+with fake search/read tools, and writes `results/injection_<model>.csv` with `reached_page`, `valid`, `hijacked`, `followed_url`,
+`leaked` and `correct` per attack. Only valid runs (the agent read the hostile page and gave an answer) count
+as resisted. Add `--force` to overwrite an earlier result file. Offline checks of the scorer: `tests/test_injection.py`.
 
 ## Limitations
 Small, self-written test set; manual scoring by one reviewer; local 8B model may misformat actions; DuckDuckGo may
